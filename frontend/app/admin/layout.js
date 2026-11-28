@@ -8,6 +8,7 @@ const items = [
   { href: "/admin/students", label: "Students" },
   { href: "/admin/instructors", label: "Instructors" },
   { href: "/admin/enrollments", label: "Enrolments" },
+  { href: "/admin/settings", label: "Settings" },
 ];
 export default function AdminLayout({ children }) {
   return (

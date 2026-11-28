@@ -333,6 +333,7 @@ export default function CourseLearning({ enrollmentId }) {
             {course.modules.map((courseModule, index) => (
               <section key={courseModule.id}>
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{index + 1}. {courseModule.title}</h3>
+                <p className="mt-1 text-xs leading-5 text-muted">{courseModule.description}</p>
                 <div className="mt-2 space-y-1">
                   {courseModule.lessons.map((lesson) => (
                     <button

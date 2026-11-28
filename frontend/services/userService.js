@@ -5,3 +5,6 @@ export const updateProfile = (name) =>
 
 export const changePassword = (body) =>
   apiRequest("/users/me/password", { method: "PATCH", body: JSON.stringify(body) });
+
+export const deleteCurrentAccount = (body) =>
+  apiRequest("/users/me", { method: "DELETE", body: JSON.stringify(body) });

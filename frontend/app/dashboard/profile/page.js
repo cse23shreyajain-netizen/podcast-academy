@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "../../../context/AuthContext";
 import { updateProfile, changePassword } from "../../../services/userService";
 import Input from "../../../components/ui/Input";
@@ -8,7 +9,8 @@ import Button from "../../../components/ui/Button";
 import Alert from "../../../components/ui/Alert";
 
 export default function ProfilePage() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, deleteAccount } = useAuth();
+  const router = useRouter();
 
   // Profile form
   const [name, setName] = useState(user.name);
@@ -21,6 +23,11 @@ export default function ProfilePage() {
   const [pwErrors, setPwErrors] = useState({});
   const [pwMsg, setPwMsg] = useState({ type: "", text: "" });
   const [savingPw, setSavingPw] = useState(false);
+
+  const [deletion, setDeletion] = useState({ currentPassword: "", confirmation: "" });
+  const [deleteErrors, setDeleteErrors] = useState({});
+  const [deleteMsg, setDeleteMsg] = useState({ type: "", text: "" });
+  const [deleting, setDeleting] = useState(false);
 
   const saveProfile = async (e) => {
     e.preventDefault();
@@ -62,6 +69,26 @@ export default function ProfilePage() {
     }
   };
 
+  const removeAccount = async (e) => {
+    e.preventDefault();
+    setDeleteMsg({ type: "", text: "" });
+    const errors = {};
+    if (!deletion.currentPassword) errors.currentPassword = "Current password is required";
+    if (deletion.confirmation !== "DELETE") errors.confirmation = "Type DELETE exactly to confirm";
+    setDeleteErrors(errors);
+    if (Object.keys(errors).length) return;
+
+    setDeleting(true);
+    try {
+      await deleteAccount(deletion);
+      router.replace("/");
+    } catch (err) {
+      setDeleteMsg({ type: "error", text: err.errors?.[0]?.message || err.message });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div className="max-w-xl">
       <h1 className="font-display text-3xl font-bold">Profile & Settings</h1>
@@ -87,6 +114,41 @@ export default function ProfilePage() {
           <Input label="Confirm new password" id="confirmPassword" type="password" value={pw.confirmPassword}
             onChange={(e) => setPw({ ...pw, confirmPassword: e.target.value })} error={pwErrors.confirmPassword} autoComplete="new-password" />
           <Button type="submit" loading={savingPw}>Update password</Button>
+        </form>
+      </section>
+
+      <section className="mt-6 rounded-xl border border-red-200 bg-white p-6">
+        <h2 className="font-display text-lg font-semibold text-red-700">Delete account</h2>
+        <p className="mt-2 text-sm text-muted">
+          This permanently deletes your account, enrolments, learning progress, quiz attempts,
+          and project submissions. This action cannot be undone.
+        </p>
+        <form onSubmit={removeAccount} noValidate className="mt-4 space-y-4">
+          <Alert type={deleteMsg.type || "error"}>{deleteMsg.text}</Alert>
+          <Input
+            label="Current password"
+            id="deleteCurrentPassword"
+            type="password"
+            value={deletion.currentPassword}
+            onChange={(e) => setDeletion({ ...deletion, currentPassword: e.target.value })}
+            error={deleteErrors.currentPassword}
+            autoComplete="current-password"
+          />
+          <Input
+            label="Type DELETE to confirm"
+            id="deleteConfirmation"
+            value={deletion.confirmation}
+            onChange={(e) => setDeletion({ ...deletion, confirmation: e.target.value })}
+            error={deleteErrors.confirmation}
+            autoComplete="off"
+          />
+          <button
+            type="submit"
+            disabled={deleting}
+            className="rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {deleting ? "Deleting account..." : "Permanently delete my account"}
+          </button>
         </form>
       </section>
     </div>

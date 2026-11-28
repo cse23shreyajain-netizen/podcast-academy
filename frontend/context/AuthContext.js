@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { getMe, loginUser, registerUser, logoutUser } from "../services/authService";
+import { deleteCurrentAccount } from "../services/userService";
 
 const AuthContext = createContext(null);
 
@@ -39,8 +40,14 @@ export function AuthProvider({ children }) {
   setUser(res.data.user);
 }, []);
 
+  const deleteAccount = useCallback(async (confirmation) => {
+    const res = await deleteCurrentAccount(confirmation);
+    setUser(null);
+    return res;
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser, deleteAccount }}>
       {children}
     </AuthContext.Provider>
   );

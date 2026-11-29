@@ -55,6 +55,9 @@ export default function LoginPage() {
         New here?{" "}
         <Link href="/register" className="font-semibold underline">Create an account</Link>
       </p>
+      <p className="mt-2 text-center text-sm">
+        <Link href="/forgot-password" className="font-semibold underline">Forgot your password?</Link>
+      </p>
     </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
@@ -10,11 +9,11 @@ import Alert from "../../components/ui/Alert";
 
 export default function RegisterPage() {
   const { register } = useAuth();
-  const router = useRouter();
   const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [registrationResult, setRegistrationResult] = useState(null);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -38,8 +37,8 @@ export default function RegisterPage() {
 
     setSubmitting(true);
     try {
-      await register(form);
-      router.push("/dashboard");
+      const result = await register(form);
+      setRegistrationResult(result);
     } catch (err) {
       const fieldErrors = {};
       err.errors?.forEach((x) => { fieldErrors[x.field] = x.message; });
@@ -55,14 +54,25 @@ export default function RegisterPage() {
       <h1 className="font-display text-3xl font-bold">Create your account</h1>
       <p className="mt-2 text-sm text-muted">Start learning podcast production today.</p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-4">
-        <Alert>{formError}</Alert>
-        <Input label="Full name" id="name" name="name" value={form.name} onChange={handleChange} error={errors.name} autoComplete="name" />
-        <Input label="Email" id="email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} autoComplete="email" />
-        <Input label="Password" id="password" name="password" type="password" value={form.password} onChange={handleChange} error={errors.password} autoComplete="new-password" />
-        <Input label="Confirm password" id="confirmPassword" name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} error={errors.confirmPassword} autoComplete="new-password" />
-        <Button type="submit" loading={submitting} className="w-full">Create account</Button>
-      </form>
+      {registrationResult ? (
+        <div className="mt-8 space-y-4">
+          <Alert type={registrationResult.welcomeEmailSent ? "success" : "error"}>
+            {registrationResult.welcomeEmailSent
+              ? "Your account is ready. A welcome email has been sent."
+              : "Your account is ready, but the welcome email could not be delivered. You can still continue."}
+          </Alert>
+          <Button href="/dashboard" className="w-full">Continue to dashboard</Button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-4">
+          <Alert>{formError}</Alert>
+          <Input label="Full name" id="name" name="name" value={form.name} onChange={handleChange} error={errors.name} autoComplete="name" />
+          <Input label="Email" id="email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} autoComplete="email" />
+          <Input label="Password" id="password" name="password" type="password" value={form.password} onChange={handleChange} error={errors.password} autoComplete="new-password" />
+          <Input label="Confirm password" id="confirmPassword" name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} error={errors.confirmPassword} autoComplete="new-password" />
+          <Button type="submit" loading={submitting} className="w-full">Create account</Button>
+        </form>
+      )}
 
       <p className="mt-6 text-center text-sm">
         Already have an account?{" "}
